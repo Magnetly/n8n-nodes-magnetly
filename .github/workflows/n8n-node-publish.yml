@@ -1,0 +1,81 @@
+# Publishes the n8n community node package (n8n-nodes-magnetly) to npm with a
+# provenance statement, on a tag `n8n-node-v<version>` (for example `n8n-node-v0.1.0`).
+#
+# Since 2026-05-01, n8n verifies only community nodes published from GitHub Actions with npm
+# provenance (https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes).
+# The tag's version must equal `version` in package.json, or nothing is published.
+#
+# npm authentication: the NPM_TOKEN repository secret (a granular access token with publish rights
+# on n8n-nodes-magnetly), or, left unset, npm Trusted Publishing (OIDC) configured on npmjs.com for
+# this workflow file. Provenance is signed with GitHub's OIDC token either way (`id-token: write`).
+# npm generates provenance only from a public repository.
+
+name: Publish n8n node
+
+on:
+  push:
+    tags:
+      - "n8n-node-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n8n-node-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish n8n-nodes-magnetly to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Mints the OIDC token npm signs the provenance statement with.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      # Trusted Publishing and recent provenance features need a recent npm CLI.
+      - name: Update npm
+        run: npm install --global npm@11
+
+      - name: Check the tag matches the package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "n8n-node-v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version ${version} (expected n8n-node-v${version})." >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Scan the package as n8n does
+        run: |
+          npm pack --pack-destination "${RUNNER_TEMP}"
+          mkdir -p "${RUNNER_TEMP}/scan"
+          tar -xzf "${RUNNER_TEMP}"/n8n-nodes-magnetly-*.tgz -C "${RUNNER_TEMP}/scan"
+          npx --yes @n8n/scan-community-package@1.5.0 "${RUNNER_TEMP}/scan/package"
+
+      - name: Publish with provenance
+        # RELEASE_MODE lets the package's prepublishOnly guard (n8n-node prerelease) through, as
+        # `n8n-node release` does in CI. With NPM_TOKEN unset, npm falls back to Trusted Publishing.
+        run: npm publish --provenance --access public
+        env:
+          RELEASE_MODE: "true"
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

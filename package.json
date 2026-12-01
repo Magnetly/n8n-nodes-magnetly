@@ -1,0 +1,59 @@
+{
+	"name": "n8n-nodes-magnetly",
+	"version": "0.1.0",
+	"description": "n8n nodes for Magnetly: trigger a workflow on each new lead of your product quizzes, calculators and lead forms, and read your leads and tools.",
+	"license": "MIT",
+	"homepage": "https://magnetly.co",
+	"keywords": [
+		"n8n-community-node-package",
+		"magnetly",
+		"leads",
+		"quiz"
+	],
+	"author": {
+		"name": "Magnetly",
+		"email": "hello@magnetly.co"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Magnetly/n8n-nodes-magnetly.git"
+	},
+	"engines": {
+		"node": ">=20.15"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/MagnetlyApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Magnetly/Magnetly.node.js",
+			"dist/nodes/MagnetlyTrigger/MagnetlyTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.4.1",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2",
+		"vitest": "5.1.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
