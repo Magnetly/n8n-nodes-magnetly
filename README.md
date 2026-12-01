@@ -132,6 +132,10 @@ n8n version that runs community nodes; self-hosted instances need community pack
 
 ## Version history
 
+### 0.1.1
+
+Published from GitHub Actions with npm provenance. Same features as 0.1.0.
+
 ### 0.1.0
 
 First version: Magnetly Trigger (New Lead) and Magnetly (Lead > Get Many, Tool > Get Many).

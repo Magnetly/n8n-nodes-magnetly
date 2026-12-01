@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-magnetly",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n nodes for Magnetly: trigger a workflow on each new lead of your product quizzes, calculators and lead forms, and read your leads and tools.",
 	"license": "MIT",
 	"homepage": "https://magnetly.co",

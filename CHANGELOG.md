@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- First version published from GitHub Actions with npm provenance. No functional change.
+
 ## 0.1.0
 
 - Magnetly Trigger: New Lead, optionally for one tool, through Magnetly REST hooks with Standard

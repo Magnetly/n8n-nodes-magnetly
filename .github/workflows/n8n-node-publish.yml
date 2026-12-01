@@ -5,9 +5,8 @@
 # provenance (https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes).
 # The tag's version must equal `version` in package.json, or nothing is published.
 #
-# npm authentication: the NPM_TOKEN repository secret (a granular access token with publish rights
-# on n8n-nodes-magnetly), or, left unset, npm Trusted Publishing (OIDC) configured on npmjs.com for
-# this workflow file. Provenance is signed with GitHub's OIDC token either way (`id-token: write`).
+# npm authentication: npm Trusted Publishing (OIDC) configured on npmjs.com for this workflow file,
+# no token. Provenance is signed with GitHub's OIDC token (`id-token: write`).
 # npm generates provenance only from a public repository.
 
 name: Publish n8n node
@@ -74,8 +73,7 @@ jobs:
 
       - name: Publish with provenance
         # RELEASE_MODE lets the package's prepublishOnly guard (n8n-node prerelease) through, as
-        # `n8n-node release` does in CI. With NPM_TOKEN unset, npm falls back to Trusted Publishing.
+        # `n8n-node release` does in CI. npm authenticates through Trusted Publishing (OIDC).
         run: npm publish --provenance --access public
         env:
           RELEASE_MODE: "true"
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
